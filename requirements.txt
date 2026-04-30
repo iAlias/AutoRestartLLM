@@ -1,0 +1,15 @@
+# Runtime dependencies
+# Install with: pip install -r requirements.txt
+
+# GUI automation (keyboard/mouse simulation) — Windows, macOS, Linux
+pyautogui>=0.9.54
+
+# Window management helpers
+pygetwindow>=0.0.9
+
+# Windows-specific APIs (win32 calls); only installed on Windows
+pywin32>=306; sys_platform == "win32"
+
+# Build tool — create the portable .exe
+# Usage: pyinstaller --onefile main.py
+pyinstaller>=6.0.0
