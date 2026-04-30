@@ -311,12 +311,14 @@ class ClaudeProcess:
         reset_time_pattern: str,
         buffer_seconds: int,
         logger: logging.Logger,
+        initial_message: str = "",
     ) -> None:
         self.command = command
         self._rate_patterns = [p.lower() for p in rate_limit_patterns]
         self._reset_pattern = reset_time_pattern
         self._buffer_seconds = buffer_seconds
         self._logger = logger
+        self._initial_message = initial_message
 
         self._proc: Optional[subprocess.Popen] = None
         self._reader: Optional[threading.Thread] = None
@@ -336,9 +338,13 @@ class ClaudeProcess:
         self.parsed_wait_seconds = None
         self._active = True
 
+        cmd = [self.command]
+        if self._initial_message:
+            cmd.extend(["-p", self._initial_message])
+
         try:
             self._proc = subprocess.Popen(
-                [self.command],
+                cmd,
                 stdin=subprocess.PIPE,
                 stdout=subprocess.PIPE,
                 stderr=subprocess.STDOUT,
@@ -597,22 +603,12 @@ def run_automation(config: dict, logger: logging.Logger) -> None:
             reset_time_pattern=config["reset_time_pattern"],
             buffer_seconds=config["reset_time_buffer_seconds"],
             logger=logger,
+            initial_message=continue_msg,
         )
 
         if not claude.start():
             logger.error("Failed to start Claude. Exiting.")
             break
-
-        startup_delay: float = config["claude_startup_delay_seconds"]
-        logger.info(
-            "Waiting %gs for Claude to initialise…", startup_delay
-        )
-        time.sleep(startup_delay)
-
-        if not claude.send(continue_msg):
-            logger.warning(
-                "Could not send continue message (process may have already exited)."
-            )
 
         logger.info("Monitoring Claude session…")
         while claude.is_alive():
