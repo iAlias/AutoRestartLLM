@@ -1,12 +1,37 @@
 # AutoRestartLLM
 
+**A portable Windows watchdog that keeps Claude Code running through rate limits, unattended.**
+
+[![Platform](https://img.shields.io/badge/platform-Windows-0078d6)](#requirements)
+[![Python](https://img.shields.io/badge/Python-3.9%2B-3776ab)](https://www.python.org/)
+[![Build](https://img.shields.io/badge/build-PyInstaller-informational)](#building-the-portable-exe)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+
+🇮🇹 [Leggi in italiano](README.it.md)
+
 **AutoRestartLLM** is a portable Windows automation tool that keeps
 [Claude Code](https://docs.anthropic.com/en/docs/claude-code) running
-continuously — even after a rate-limit. It automatically sends a
-*"continua da dove ti eri fermato"* message when a session starts, monitors
-the output for rate-limit signals, waits the correct amount of time
-(parsing the reset time directly from Claude's message when available), and
-restarts the session without any manual intervention.
+continuously — even after a rate limit. It automatically sends a resume
+message when a session starts, monitors the output for rate-limit signals,
+waits the correct amount of time (parsing the reset time directly from
+Claude's message when available), and restarts the session without any
+manual intervention.
+
+---
+
+## Contents
+
+- [Features](#features)
+- [Quick start](#quick-start)
+- [Configuration](#configuration)
+- [Building the portable .exe](#building-the-portable-exe)
+- [How it works](#how-it-works)
+- [Run modes](#run-modes)
+- [Logging](#logging)
+- [Windows tips for stability](#windows-tips-for-stability)
+- [Development](#development)
+- [Requirements](#requirements)
+- [License](#license)
 
 ---
 
@@ -25,13 +50,13 @@ restarts the session without any manual intervention.
 
 ---
 
-## Quick Start
+## Quick start
 
 ### 1. Prerequisites
 
 - Windows 10 / 11
-- Python 3.9+ (only needed if not using the pre-built .exe)
-- [Claude Code CLI](https://docs.anthropic.com/en/docs/claude-code) installed and available on PATH
+- Python 3.9+ (only needed if not using the pre-built `.exe`)
+- [Claude Code CLI](https://docs.anthropic.com/en/docs/claude-code) installed and available on `PATH`
 
 ### 2. Install Python dependencies
 
@@ -88,7 +113,7 @@ All options are documented inline; the most important ones are:
 
 ---
 
-## Building the Portable .exe
+## Building the portable .exe
 
 ### Install PyInstaller
 
@@ -111,11 +136,12 @@ dist/main.exe
 Copy `dist/main.exe` to your project folder alongside an optional
 `context.txt`. No Python installation is required on the target machine.
 
-> **Tip:** add `--icon=youricon.ico` to `pyinstaller` to set a custom icon.
+> [!TIP]
+> Add `--icon=youricon.ico` to the `pyinstaller` command to set a custom icon.
 
 ---
 
-## How It Works
+## How it works
 
 ```
 ┌─────────────────────────────────────────────────┐
@@ -164,12 +190,12 @@ If the time is found, the tool waits exactly until that time (plus a
 
 ---
 
-## Run Modes
+## Run modes
 
 ### Pipe mode (default, `open_new_window = False`)
 
 Claude runs as a child process of AutoRestartLLM with its stdin/stdout
-piped. Output is echoed to your terminal in real-time and simultaneously
+piped. Output is echoed to your terminal in real time and simultaneously
 scanned for rate-limit signals. Input is sent via the pipe — no GUI
 automation needed.
 
@@ -183,8 +209,9 @@ AutoRestartLLM opens a *new* CMD window and types the resume message using
 `pyautogui` keyboard simulation. Useful if Claude Code requires a full TTY
 or its TUI does not work with piped I/O.
 
-> **Limitation:** in window mode, rate-limit detection via output monitoring
-> is not available. The tool waits for the process to exit and does not
+> [!WARNING]
+> In window mode, rate-limit detection via output monitoring is not
+> available. The tool waits for the process to exit and does not
 > auto-restart on rate limits.
 
 ---
@@ -205,9 +232,9 @@ All events are written to `claude_auto.log` in the tool's folder:
 
 ---
 
-## Windows Tips for Stability
+## Windows tips for stability
 
-1. **Add Claude to PATH** — open *System Properties → Environment Variables*
+1. **Add Claude to `PATH`** — open *System Properties → Environment Variables*
    and ensure the folder containing `claude.exe` is listed.
 2. **Run as Administrator** if window focus (`pygetwindow.activate()`) fails.
 3. **Disable power-saving** — set your power plan to *High Performance* to
@@ -240,3 +267,18 @@ AutoRestartLLM/
 ├── .gitignore
 └── README.md
 ```
+
+---
+
+## Requirements
+
+- Windows 10 / 11
+- Python 3.9+ (only needed if not using the pre-built `.exe`)
+- [Claude Code CLI](https://docs.anthropic.com/en/docs/claude-code) installed and available on `PATH`
+- Optional, for *window mode*: `pyautogui`, `pygetwindow`, `pywin32` (installed automatically via `requirements.txt` on Windows)
+
+---
+
+## License
+
+[MIT](LICENSE) © 2026 iAlias
